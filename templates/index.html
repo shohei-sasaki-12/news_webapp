@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自動ニュース取得・通知Webアプリ</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero">
+      <p class="eyebrow">NEWS COLLECTOR</p>
+      <h1>自動ニュース取得・通知Webアプリ</h1>
+      <p class="hero-copy">設定済みのキーワードでニュースを取得し、実行履歴とCSV出力までまとめて確認できます。</p>
+    </section>
+
+    <section class="panel action-panel">
+      <div>
+        <h2>今すぐ取得</h2>
+        <p class="muted">対象サイトとキーワード設定を使って取得処理を実行します。</p>
+      </div>
+      <form action="/run" method="post">
+        <button type="submit" class="primary-button">取得を実行</button>
+      </form>
+    </section>
+
+    {% if error %}
+    <section class="panel error-panel">
+      <p>{{ error }}</p>
+    </section>
+    {% endif %}
+
+    <section class="grid">
+      <article class="panel">
+        <h2>設定</h2>
+        <dl class="setting-list">
+          <div>
+            <dt>対象</dt>
+            <dd>{{ target_name or "-" }}</dd>
+          </div>
+          <div>
+            <dt>URL</dt>
+            <dd>
+              {% if target_url %}
+              <a href="{{ target_url }}" target="_blank" rel="noreferrer">{{ target_url }}</a>
+              {% else %}
+              -
+              {% endif %}
+            </dd>
+          </div>
+          <div>
+            <dt>含むキーワード</dt>
+            <dd>{{ include_keywords | join(", ") if include_keywords else "未指定" }}</dd>
+          </div>
+          <div>
+            <dt>除外キーワード</dt>
+            <dd>{{ exclude_keywords | join(", ") if exclude_keywords else "未指定" }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="panel">
+        <h2>直近5件の履歴</h2>
+        {% if history %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>実行日時</th>
+                <th>対象</th>
+                <th>結果</th>
+                <th>fetched</th>
+                <th>matched</th>
+                <th>CSV</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in history %}
+              <tr>
+                <td>{{ row.created_at }}</td>
+                <td>{{ row.target_name }}</td>
+                <td>
+                  {% if row.ok %}
+                  <span class="badge success">ok</span>
+                  {% else %}
+                  <span class="badge danger">ng</span>
+                  {% endif %}
+                </td>
+                <td>{{ row.fetched }}</td>
+                <td>{{ row.matched }}</td>
+                <td><a href="/runs/{{ row.run_id }}">download</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="muted">まだ履歴はありません。</p>
+        {% endif %}
+      </article>
+    </section>
+  </main>
+</body>
+</html>

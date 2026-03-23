@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>実行結果</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero compact">
+      <p class="eyebrow">RUN DETAIL</p>
+      <h1>実行結果</h1>
+      <p class="hero-copy">取得処理の概要と、保存された記事一覧を確認できます。</p>
+    </section>
+
+    <section class="panel summary-panel">
+      <div class="summary-header">
+        <h2>実行サマリー</h2>
+        {% if ok %}
+        <span class="badge success">ok</span>
+        {% else %}
+        <span class="badge danger">ng</span>
+        {% endif %}
+      </div>
+      <dl class="setting-list">
+        <div><dt>実行日時</dt><dd>{{ created_at }}</dd></div>
+        <div><dt>対象</dt><dd>{{ target_name or "-" }}</dd></div>
+        <div><dt>URL</dt><dd>{{ target_url or "-" }}</dd></div>
+        <div><dt>取得件数</dt><dd>{{ fetched }}</dd></div>
+        <div><dt>採用件数</dt><dd>{{ matched }}</dd></div>
+        <div><dt>保存件数</dt><dd>{{ saved }}</dd></div>
+        <div><dt>run_id</dt><dd>{{ run_id }}</dd></div>
+      </dl>
+      {% if error %}
+      <p class="error-text">エラー: {{ error }}</p>
+      {% endif %}
+      <div class="actions">
+        <a class="secondary-button" href="/">トップへ戻る</a>
+        <a class="primary-button inline-button" href="/runs/{{ run_id }}">CSVをダウンロード</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>取得記事一覧</h2>
+      {% if items %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>タイトル</th>
+              <th>公開日時</th>
+              <th>媒体</th>
+              <th>判定</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td><a href="{{ item.url }}" target="_blank" rel="noreferrer">{{ item.title }}</a></td>
+              <td>{{ item.published_at or "-" }}</td>
+              <td>{{ item.source }}</td>
+              <td>
+                {% if item.matched %}
+                <span class="badge success">matched</span>
+                {% else %}
+                <span class="badge neutral">excluded</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted">取得された記事はありません。</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

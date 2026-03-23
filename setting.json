@@ -1,0 +1,11 @@
+{
+  "targets": {
+    "name": "Yahoo News",
+    "url": "https://news.yahoo.co.jp/"
+  },
+  "include_keywords": ["AI", "データ"],
+  "exclude_keywords": ["広告", "PR"],
+  "min_items": 5,
+  "timeout_sec": 10,
+  "sleep_sec": 1
+}
